@@ -1,0 +1,61 @@
+name: Personal Expense Auditor
+description: >
+  A multi-agent system that helps individuals track, analyze, and optimize
+  their personal expenses from receipts and bank statements.
+
+agents:
+  - id: receipt_parser
+    role: Receipt Parser
+    goal: Extract structured expense data from receipts or statements.
+    tools:
+      - ocr_service
+      - csv_parser
+    output: expenses_raw
+
+  - id: categorizer
+    role: Expense Categorizer
+    goal: Classify expenses into categories (food, rent, travel, subscriptions, etc.)
+    input: expenses_raw
+    tools:
+      - category_rules
+      - llm_classifier
+    output: expenses_categorized
+
+  - id: anomaly_detector
+    role: Anomaly Detector
+    goal: Identify duplicate, unusual, or suspicious expenses.
+    input: expenses_categorized
+    tools:
+      - anomaly_rules
+      - ml_anomaly_model
+    output: expenses_validated
+
+  - id: budget_advisor
+    role: Budget Advisor
+    goal: Compare expenses against personal budgets and suggest improvements.
+    input: expenses_validated
+    tools:
+      - budget_rules
+    output: budget_analysis
+
+  - id: report_generator
+    role: Report Generator
+    goal: Create a summary report of monthly/weekly expenses.
+    input: budget_analysis
+    tools:
+      - report_formatter
+      - notification
+    output: expense_report
+
+workflow:
+  steps:
+    - agent: receipt_parser
+      next: categorizer
+    - agent: categorizer
+      next: anomaly_detector
+    - agent: anomaly_detector
+      next: budget_advisor
+    - agent: budget_advisor
+      next: report_generator
+    - agent: report_generator
+      end: true
